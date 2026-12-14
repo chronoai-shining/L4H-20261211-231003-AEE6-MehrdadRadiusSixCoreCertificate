@@ -73,8 +73,20 @@ def slice (p : Point) (y : ℤ) : Finset ℤ :=
     Finset.Icc (max (p.1 - 6) (max (-96) c.left)) (min (p.1 + 6) (min 96 c.right))
   else ∅
 
+def sliceCard (p : Point) (y : ℤ) : ℕ :=
+  if -96 ≤ y ∧ y ≤ 96 then
+    let c := rowCuts[(y + 96).toNat]!
+    let lo := max (p.1 - 6) (max (-96) c.left)
+    let hi := min (p.1 + 6) (min 96 c.right)
+    (hi + 1 - lo).toNat
+  else 0
+
+theorem sliceCard_eq (p : Point) (y : ℤ) : sliceCard p y = (slice p y).card := by
+  unfold sliceCard slice
+  split <;> simp [*, Int.card_Icc]
+
 def degreeFast (p : Point) : ℕ :=
-  ∑ y ∈ Finset.Icc (p.2 - 6) (p.2 + 6), (slice p y).card
+  ∑ y ∈ Finset.Icc (p.2 - 6) (p.2 + 6), sliceCard p y
 
 theorem mem_slice (p : Point) (x y : ℤ) :
     x ∈ slice p y ↔
@@ -100,7 +112,7 @@ theorem degreeFast_eq (p : Point) : degreeFast p = (availableNeighbors p).card :
   unfold degreeFast
   apply Finset.sum_congr rfl
   intro y hy
-  rw [← Finset.card_filter]
+  rw [sliceCard_eq, ← Finset.card_filter]
   congr 1
   ext x
   rw [mem_slice, Finset.mem_filter]
@@ -115,8 +127,29 @@ theorem boundary_chain : boundaryWalk.IsChain (fun p q => q ∈ availableNeighbo
   intro p q h
   exact Finset.mem_filter.mpr ⟨(mem_ball p q).mpr h.2.2.2, h.1,h.2.1,h.2.2.1⟩
 
+private def degreeOK (p : Point) : Bool := decide (degreeFast p = 85)
+
+private def boundaryBlock (i : ℕ) : List Point := (boundaryWalk.drop (21 * i)).take 21
+
+private theorem degreeBlock0 : (boundaryBlock 0).all degreeOK = true := by decide +kernel
+private theorem degreeBlock1 : (boundaryBlock 1).all degreeOK = true := by decide +kernel
+private theorem degreeBlock2 : (boundaryBlock 2).all degreeOK = true := by decide +kernel
+private theorem degreeBlock3 : (boundaryBlock 3).all degreeOK = true := by decide +kernel
+private theorem degreeBlock4 : (boundaryBlock 4).all degreeOK = true := by decide +kernel
+private theorem degreeBlock5 : (boundaryBlock 5).all degreeOK = true := by decide +kernel
+private theorem degreeBlock6 : (boundaryBlock 6).all degreeOK = true := by decide +kernel
+private theorem degreeBlock7 : (boundaryBlock 7).all degreeOK = true := by decide +kernel
+
 private theorem boundary_degrees_fast : ∀ p ∈ boundaryWalk, degreeFast p = 85 := by
-  decide +kernel
+  have blocks : boundaryWalk =
+      boundaryBlock 0 ++ boundaryBlock 1 ++ boundaryBlock 2 ++ boundaryBlock 3 ++
+      boundaryBlock 4 ++ boundaryBlock 5 ++ boundaryBlock 6 ++ boundaryBlock 7 := by rfl
+  have checked : boundaryWalk.all degreeOK = true := by
+    rw [blocks]
+    simp only [List.all_append, degreeBlock0, degreeBlock1, degreeBlock2, degreeBlock3,
+      degreeBlock4, degreeBlock5, degreeBlock6, degreeBlock7, Bool.and_self]
+  intro p hp
+  exact of_decide_eq_true (List.all_eq_true.mp checked p hp)
 
 theorem boundary_degrees : ∀ p ∈ boundaryWalk, (availableNeighbors p).card = 85 := by
   intro p hp
