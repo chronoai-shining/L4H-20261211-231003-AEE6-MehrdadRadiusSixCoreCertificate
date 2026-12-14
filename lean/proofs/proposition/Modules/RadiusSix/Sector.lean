@@ -67,11 +67,24 @@ instance (q : Point) : Decidable (coveredOptional q) := by
   unfold coveredOptional
   infer_instance
 
+def nearCheck (p q : Point) : Prop :=
+  (p.1 - 6 ≤ q.1 ∧ q.1 ≤ p.1 + 6 ∧ p.2 - 6 ≤ q.2 ∧ q.2 ≤ p.2 + 6) ∧
+    gridCondition q ∧ ¬ cachedForced q
+
+instance (p q : Point) : Decidable (nearCheck p q) := by
+  unfold nearCheck gridCondition
+  infer_instance
+
+theorem mem_near_iff (p q : Point) : q ∈ near p ↔ nearCheck p q := by
+  rw [near, availableNeighbors, Finset.mem_filter, Finset.mem_filter, mem_ball]
+  unfold nearCheck gridCondition
+  exact and_assoc
+
 def coefficient (q : Point) : ℤ :=
-  (if q ∈ near firstCenter then 17 else 0) +
-  (if q ∈ near secondCenter then 16 else 0) +
-  (if q ∈ near thirdCenter then 1 else 0) +
-  (if q ∈ near fourthCenter then 1 else 0) -
+  (if nearCheck firstCenter q then 17 else 0) +
+  (if nearCheck secondCenter q then 16 else 0) +
+  (if nearCheck thirdCenter q then 1 else 0) +
+  (if nearCheck fourthCenter q then 1 else 0) -
   (if q = fourthCenter then 17 else 0)
 
 theorem forced_centers :
@@ -167,6 +180,7 @@ theorem sector_at_least_twenty_one {chosen : Finset Point}
     · exact Int.natCast_nonneg _
   have hweighted : (387 : ℤ) ≤ ∑ q ∈ selected, coefficient q := by
     unfold coefficient
+    simp only [← mem_near_iff]
     simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib]
     have hweight (pred : Point → Prop) [DecidablePred pred] (n : ℤ) :
         (∑ q ∈ selected, if pred q then n else 0) =

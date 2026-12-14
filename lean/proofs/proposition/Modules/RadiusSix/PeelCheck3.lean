@@ -1,4 +1,4 @@
-import RadiusSix.PeelRows
+import RadiusSix.PeelCheck2
 
 namespace RadiusSix
 

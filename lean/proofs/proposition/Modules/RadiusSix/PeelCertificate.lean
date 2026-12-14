@@ -1,9 +1,3 @@
-import RadiusSix.PeelCheck0
-import RadiusSix.PeelCheck1
-import RadiusSix.PeelCheck2
-import RadiusSix.PeelCheck3
-import RadiusSix.PeelCheck4
-import RadiusSix.PeelCheck5
 import RadiusSix.PeelCheck6
 
 namespace RadiusSix

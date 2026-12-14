@@ -1,4 +1,4 @@
-import RadiusSix.ForcedCount
+import RadiusSix.ForcedRows
 
 namespace RadiusSix
 
@@ -210,9 +210,124 @@ def cachedForcedRow (y : Fin 193) : Finset ℤ :=
   (Finset.Icc (-96 : ℤ) 96).filter fun x =>
     (forcedMasks[y.val]!).testBit (x+96).toNat = true
 
+private def cachedCounts : Array ℕ := ⟨[
+  7, 19, 29, 37, 43, 49, 53, 54, 48, 44, 42, 38, 32, 36, 34, 34,
+  32, 26, 28, 30, 28, 30, 26, 28, 24, 26, 28, 20, 22, 26, 28, 18,
+  20, 22, 24, 26, 24, 24, 24, 24, 24, 24, 14, 16, 18, 20, 22, 22,
+  16, 18, 20, 20, 22, 18, 18, 20, 22, 18, 20, 20, 18, 20, 20, 16,
+  16, 18, 18, 20, 18, 18, 18, 18, 18, 18, 14, 16, 16, 16, 18, 16,
+  16, 16, 16, 16, 16, 14, 14, 16, 16, 14, 14, 14, 14, 16, 14, 14,
+  14, 14, 14, 16, 14, 14, 14, 14, 16, 16, 14, 14, 16, 16, 16, 16,
+  16, 16, 18, 16, 16, 16, 14, 18, 18, 18, 18, 18, 18, 20, 18, 18,
+  16, 16, 20, 20, 18, 20, 20, 18, 22, 20, 18, 18, 22, 20, 20, 18,
+  16, 22, 22, 20, 18, 16, 14, 24, 24, 24, 24, 24, 24, 26, 24, 22,
+  20, 18, 28, 26, 22, 20, 28, 26, 24, 28, 26, 30, 28, 30, 28, 26,
+  32, 34, 34, 36, 32, 38, 42, 44, 48, 54, 53, 49, 43, 37, 29, 19,
+  7
+]⟩
+
+private def rowCertificate (y : Fin 193) : Prop :=
+  cachedForcedRow y = forcedRow (rowY y) ∧
+    (cachedForcedRow y).card = cachedCounts[y.val]!
+
+private instance (y : Fin 193) : Decidable (rowCertificate y) := by
+  unfold rowCertificate
+  infer_instance
+
+private def cacheBlock (b : Fin 25) : Prop :=
+  ∀ j : Fin 8, ∀ h : 8 * b.val + j.val < 193, rowCertificate ⟨8 * b.val + j.val, h⟩
+
+private instance (b : Fin 25) : Decidable (cacheBlock b) := by
+  unfold cacheBlock
+  infer_instance
+
+private theorem cacheBlock0 : cacheBlock 0 := by decide +kernel
+private theorem cacheBlock1 : cacheBlock 1 := by decide +kernel
+private theorem cacheBlock2 : cacheBlock 2 := by decide +kernel
+private theorem cacheBlock3 : cacheBlock 3 := by decide +kernel
+private theorem cacheBlock4 : cacheBlock 4 := by decide +kernel
+private theorem cacheBlock5 : cacheBlock 5 := by decide +kernel
+private theorem cacheBlock6 : cacheBlock 6 := by decide +kernel
+private theorem cacheBlock7 : cacheBlock 7 := by decide +kernel
+private theorem cacheBlock8 : cacheBlock 8 := by decide +kernel
+private theorem cacheBlock9 : cacheBlock 9 := by decide +kernel
+private theorem cacheBlock10 : cacheBlock 10 := by decide +kernel
+private theorem cacheBlock11 : cacheBlock 11 := by decide +kernel
+private theorem cacheBlock12 : cacheBlock 12 := by decide +kernel
+private theorem cacheBlock13 : cacheBlock 13 := by decide +kernel
+private theorem cacheBlock14 : cacheBlock 14 := by decide +kernel
+private theorem cacheBlock15 : cacheBlock 15 := by decide +kernel
+private theorem cacheBlock16 : cacheBlock 16 := by decide +kernel
+private theorem cacheBlock17 : cacheBlock 17 := by decide +kernel
+private theorem cacheBlock18 : cacheBlock 18 := by decide +kernel
+private theorem cacheBlock19 : cacheBlock 19 := by decide +kernel
+private theorem cacheBlock20 : cacheBlock 20 := by decide +kernel
+private theorem cacheBlock21 : cacheBlock 21 := by decide +kernel
+private theorem cacheBlock22 : cacheBlock 22 := by decide +kernel
+private theorem cacheBlock23 : cacheBlock 23 := by decide +kernel
+private theorem cacheBlock24 : cacheBlock 24 := by decide +kernel
+
+private theorem checked_blocks (b : Fin 25) : cacheBlock b := by
+  fin_cases b
+  · exact cacheBlock0
+  · exact cacheBlock1
+  · exact cacheBlock2
+  · exact cacheBlock3
+  · exact cacheBlock4
+  · exact cacheBlock5
+  · exact cacheBlock6
+  · exact cacheBlock7
+  · exact cacheBlock8
+  · exact cacheBlock9
+  · exact cacheBlock10
+  · exact cacheBlock11
+  · exact cacheBlock12
+  · exact cacheBlock13
+  · exact cacheBlock14
+  · exact cacheBlock15
+  · exact cacheBlock16
+  · exact cacheBlock17
+  · exact cacheBlock18
+  · exact cacheBlock19
+  · exact cacheBlock20
+  · exact cacheBlock21
+  · exact cacheBlock22
+  · exact cacheBlock23
+  · exact cacheBlock24
+
+private theorem checked_row (y : Fin 193) : rowCertificate y := by
+  let b : Fin 25 := ⟨y.val / 8, by have := y.isLt; omega⟩
+  let j : Fin 8 := ⟨y.val % 8, by omega⟩
+  have he : 8 * b.val + j.val = y.val := by
+    change 8 * (y.val / 8) + y.val % 8 = y.val
+    omega
+  have hy : 8 * b.val + j.val < 193 := he ▸ y.isLt
+  have h := checked_blocks b j hy
+  have hy' : (⟨8 * b.val + j.val, hy⟩ : Fin 193) = y := Fin.ext he
+  rw [hy'] at h
+  exact h
+
 theorem cachedForcedRow_eq (y : Fin 193) :
-    cachedForcedRow y = forcedRow (rowY y) := by
-  revert y
+    cachedForcedRow y = forcedRow (rowY y) := (checked_row y).1
+
+theorem forcedPoints_card : forcedPoints.card = 4392 := by
+  let embed : Fin 193 ↪ ℤ :=
+    ⟨rowY, fun x y h => Fin.ext (by unfold rowY at h; omega)⟩
+  have hmap : (Finset.univ : Finset (Fin 193)).map embed = Finset.Icc (-96 : ℤ) 96 := by
+    ext z
+    simp only [Finset.mem_map, Finset.mem_univ, true_and, Finset.mem_Icc]
+    constructor
+    · rintro ⟨y, rfl⟩
+      change -96 ≤ (y.val : ℤ) - 96 ∧ (y.val : ℤ) - 96 ≤ 96
+      have hy := y.isLt
+      omega
+    · intro hz
+      refine ⟨⟨(z+96).toNat,by omega⟩,?_⟩
+      change (((z+96).toNat : ℕ) : ℤ) - 96 = z
+      omega
+  rw [forcedPoints_card_eq, ← hmap, Finset.sum_map]
+  change (∑ y : Fin 193, (forcedRow (rowY y)).card) = 4392
+  simp_rw [← cachedForcedRow_eq, fun y => (checked_row y).2]
   decide +kernel
 
 theorem cachedForced_iff (p : Point) :

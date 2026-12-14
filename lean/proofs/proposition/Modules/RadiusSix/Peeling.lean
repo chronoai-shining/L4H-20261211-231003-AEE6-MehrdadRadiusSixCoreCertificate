@@ -1,6 +1,6 @@
 import RadiusSix.Grid
 import RadiusSix.FiniteCore
-import RadiusSix.PeelRows
+import RadiusSix.PeelCertificate
 
 namespace RadiusSix
 
