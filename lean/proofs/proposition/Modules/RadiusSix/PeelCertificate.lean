@@ -1,3 +1,4 @@
+import Mathlib.Tactic.FinCases
 import RadiusSix.PeelCheck6
 
 namespace RadiusSix

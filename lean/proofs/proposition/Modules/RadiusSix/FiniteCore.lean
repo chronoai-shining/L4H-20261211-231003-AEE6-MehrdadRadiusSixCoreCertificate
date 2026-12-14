@@ -1,4 +1,7 @@
-import Mathlib
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Finset.Card
+import Mathlib.Data.List.GetD
+import Mathlib.Data.Finset.Max
 
 namespace RadiusSix
 
@@ -71,7 +74,7 @@ theorem sector_bound {selected allowed : Finset V} {coefficient : V → ℤ}
     have h := le_max_right 0 (coefficient q - 17)
     omega
   have h1 := Finset.sum_le_sum fun q (_ : q ∈ selected) => hterm q
-  rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul] at h1
+  rw [Finset.sum_add_distrib, Finset.sum_const, Int.nsmul_eq_mul] at h1
   have h2 : (∑ q ∈ selected, max 0 (coefficient q - 17)) ≤
       ∑ q ∈ allowed, max 0 (coefficient q - 17) :=
     Finset.sum_le_sum_of_subset_of_nonneg hsub (fun q _ _ => le_max_left _ _)

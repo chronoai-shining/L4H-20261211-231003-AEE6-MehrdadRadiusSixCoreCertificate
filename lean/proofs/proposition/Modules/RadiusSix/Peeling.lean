@@ -1,3 +1,5 @@
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Algebra.BigOperators.Fin
 import RadiusSix.Grid
 import RadiusSix.FiniteCore
 import RadiusSix.PeelCertificate
